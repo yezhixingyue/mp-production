@@ -298,7 +298,7 @@ export default {
         line-height: 42px;
         box-sizing: border-box;
         min-width: unset;
-        background-color: rgb(15, 29, 53);
+        background-color: rgb(34, 43, 58);
         transition: 0.05s ease-in-out;
         user-select: none;
         > i {
