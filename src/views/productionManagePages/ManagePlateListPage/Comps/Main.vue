@@ -40,14 +40,14 @@
             <td :style="`width:${widthList[13].width}px`" :title="row._Position">{{ row._Position }}</td>
             <td :style="`width:${widthList[14].width}px`" :title="row._StatusText">{{ row._StatusText || '' }}</td>
             <td :style="`width:${widthList[15].width}px`">
-              <mp-button link type="primary" v-if="user?.PermissionList.PermissionManagePlate.Obj.Print" :disabled="row._isCancelled"
+              <mp-button link type="primary" v-if="localPermission?.Obj.Print" :disabled="row._isCancelled"
                @click="onOrderPrintClick(row)">打印工单</mp-button>
-              <mp-button link type="primary" v-if="user?.PermissionList.PermissionManagePlate.Obj.Print" @click="onBarCodePrintClick(row)"
+              <mp-button link type="primary" v-if="localPermission?.Obj.Print" @click="onBarCodePrintClick(row)"
                :disabled="!row.MapFilePath || row._isCancelled">打印条码稿</mp-button>
-              <mp-button link type="primary" v-if="user?.PermissionList.PermissionManagePlate.Obj.Query && Type === PlateTypeEnum.Plate"
+              <mp-button link type="primary" v-if="localPermission?.Obj.Query && Type === PlateTypeEnum.Plate"
                @click="onProcessClick(row)">生产流程</mp-button>
 
-              <mp-button link type="primary" class="ml-15" v-if="user?.PermissionList.PermissionManagePlate.Obj.Query && Type === PlateTypeEnum.LaterCraft"
+              <mp-button link type="primary" class="ml-15" v-if="localPermission?.Obj.Query && Type === PlateTypeEnum.LaterCraft"
               @click="onOrderContainClick(row)">包含订单</mp-button>
 
               <el-dropdown trigger="click" :disabled="row._moreIsDisabled">
@@ -63,7 +63,7 @@
                     </el-dropdown-item>
 
                     <el-dropdown-item v-if="row._showGenerateFile" @click="onGenerateFileClick(row)"
-                     :disabled="row.Status===PlateStatusEnum.Finished || !row.MapFilePath">
+                     :disabled="(row.Status===PlateStatusEnum.Finished && Type !== PlateTypeEnum.LaterCraft) || !row.MapFilePath">
                       <span class="ft-12">重新生成文件</span>
                     </el-dropdown-item>
 
@@ -96,7 +96,7 @@
               <td class="detail" :title="child._Position">{{ child._Position }}</td>
               <td class="detail" :title="child._StatusText">{{ child._StatusText }}</td>
               <td class="menus">
-                <mp-button link type="primary" v-if="user?.PermissionList.PermissionManagePlate.Obj.Query" @click="onProcessClick(row, child)">生产流程</mp-button>
+                <mp-button link type="primary" v-if="localPermission?.Obj.Query" @click="onProcessClick(row, child)">生产流程</mp-button>
                 <!-- <mp-button link type="primary" @click="onBarCodePrintClick(row, child)" :disabled="!child.MapFilePath">打印条码稿</mp-button> -->
                 <el-dropdown trigger="click" :disabled="child._moreIsDisabled">
                   <span class="el-dropdown-link">
@@ -130,7 +130,7 @@
     <WorkOrderPrintDialog :row="curRow" ref="oWorkOrderPrintDialog" />
 
     <!-- 测试文件弹窗 -->
-    <ErrorFileTestDialog :row="fileTestState.row" v-model:visible="fileTestState.visible" />
+    <ErrorFileTestDialog :row="fileTestState.row" v-model:visible="fileTestState.visible" :Type="Type" />
   </main>
 </template>
 
@@ -138,13 +138,12 @@
 import {
   computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref,
 } from 'vue';
-import { storeToRefs } from 'pinia';
 import { format2MiddleLangTypeDateFunc2 } from '@/assets/js/filters/dateFilters';
 import { getEnumNameByID } from '@/assets/js/utils/getListByEnums';
 import { ReportModeEnum } from '@/views/productionSetting/process/enums';
 import { loadBarcode } from '@/views/ExceptionManage/_ExceptionCommonViews/SetupView/js/utils';
 import NodePicDialog from '@/components/common/NodePicDialog/NodePicDialog.vue';
-import { useUserStore } from '@/store/modules/user';
+import { IUser } from '@/store/modules/user/types';
 import api from '@/api';
 import { MpMessage } from '@/assets/js/utils/MpMessage';
 import { IManagePlateInfo, IPlateListChild } from '../js/type';
@@ -160,10 +159,8 @@ const props = defineProps<{
   list: IManagePlateInfo[]
   loading: boolean
   Type: PlateTypeEnum
+  localPermission: IUser['PermissionList']['PermissionManageAfterPlate'] | IUser['PermissionList']['PermissionManagePlate'] | undefined
 }>();
-
-const userStore = useUserStore();
-const { user } = storeToRefs(userStore);
 
 const widthList = ref([
   { width: 63 },
@@ -207,9 +204,9 @@ const getDownloadList = (FileDic: IManagePlateInfo['FileDic']) => {
 
 const localList = computed(() => props.list.map(it => {
   const _isCancelled = it.Status === PlateStatusEnum.HaveCancled;
-  const _downloadList = _isCancelled ? [] : getDownloadList(it.FileDic);
+  const _downloadList = _isCancelled || !props.localPermission?.Obj.Download ? [] : getDownloadList(it.FileDic);
   // eslint-disable-next-line max-len
-  const _showGenerateFile = user.value?.PermissionList.PermissionManagePlate.Obj.GenerateFile && [PlateTypeEnum.Plate, PlateTypeEnum.LaterCraft].includes(it.Type);
+  const _showGenerateFile = props.localPermission?.Obj.GenerateFile && [PlateTypeEnum.Plate, PlateTypeEnum.LaterCraft].includes(it.Type);
 
   const _moreIsDisabled = (_downloadList.length === 0 && !_showGenerateFile && !it.FileError) || _isCancelled;
 
@@ -246,7 +243,7 @@ const localList = computed(() => props.list.map(it => {
 }));
 
 const submitGenerateFile = async (row: typeof localList.value[number]) => {
-  const resp = await api.productionManageApis.getPlateGenreateFile(row.ID);
+  const resp = await api.productionManageApis.getPlateGenreateFile(row.ID, props.Type);
 
   if (resp.data?.isSuccess) {
     MpMessage.success('生成成功!');

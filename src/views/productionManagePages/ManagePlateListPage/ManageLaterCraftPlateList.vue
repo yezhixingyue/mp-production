@@ -11,18 +11,24 @@
     <Main
      :Type="ManageLaterCraftPlateListPageData.condition.Type"
      :list="ManageLaterCraftPlateListPageData.list"
+     :localPermission="localPermission"
      :loading="ManageLaterCraftPlateListPageData.loading" />
-    <Footer :condition="ManageLaterCraftPlateListPageData.condition" :getList="getList" :total="ManageLaterCraftPlateListPageData.listNumber" />
+    <Footer :condition="ManageLaterCraftPlateListPageData.condition" :localPermission="localPermission"
+     :getList="getList" :total="ManageLaterCraftPlateListPageData.listNumber" />
   </section>
 </template>
 
 <script setup lang='ts'>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { useUserStore } from '@/store/modules/user';
 import Header from './Comps/Header.vue';
 import Main from './Comps/Main.vue';
 import Footer from './Comps/Footer.vue';
 import { ManagePlateListClass } from './js/ManagePlateListClass';
 import { PlateTypeEnum } from './js/enum';
+
+const userStore = useUserStore();
+const localPermission = computed(() => userStore.user?.PermissionList.PermissionManageAfterPlate);
 
 /** 后工版列表页面数据 */
 const ManageLaterCraftPlateListPageData = ref(new ManagePlateListClass(PlateTypeEnum.LaterCraft));

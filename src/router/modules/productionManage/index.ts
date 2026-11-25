@@ -195,7 +195,7 @@ const routes: RouteRecordRaw = {
         requiresAuth: true,
         icon: 'icon-hougongbanben iconfont',
         pageName: 'ManageLaterCraftPlateListPage',
-        PermissionInfo: ['PermissionManagePlate', 'HavePomission'],
+        PermissionInfo: ['PermissionManageAfterPlate', 'HavePomission'],
       },
       component: () => import('@/views/productionManagePages/ManagePlateListPage/ManageLaterCraftPlateList.vue'),
     },

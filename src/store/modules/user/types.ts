@@ -108,6 +108,18 @@ export interface IUser {
         GenerateFile: boolean
       };
     };
+    /** 后工版 */
+    PermissionManageAfterPlate: {
+      HavePomission: boolean
+      Obj: {
+        Query: boolean
+        Print: boolean
+        Excel: boolean
+        Download: boolean
+        /** 重新生成大版 */
+        GenerateFile: boolean
+      };
+    };
     /** 块管理 */
     PermissionManageChunk: {
       HavePomission: boolean

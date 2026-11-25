@@ -12,6 +12,7 @@ import { request, instance } from '@/basic/request';
 import { IChunkDetail } from '@/views/productionManagePages/TagRePrintPage/js/type';
 import { IProductionLineDetail } from '@/views/productionManagePages/ManualOrderHandlerPage/js/ProductionLineDetailTypes';
 import { IFactoryMaterialList } from '@/views/productionManagePages/ManualOrderHandlerPage/js/types';
+import { PlateTypeEnum } from '@/views/productionManagePages/ManagePlateListPage/js/enum';
 
 export const productionManageApis = {
   /* 生产管理
@@ -36,8 +37,8 @@ export const productionManageApis = {
     return request<IManagePlateInfo[]>({ method: 'POST', url: '/Api/Plate/List', data: condition, encrypt: true });
   },
   /** /Api/Plate/GenreateFile?PlateID  PUT请求 */
-  getPlateGenreateFile(PlateID: string) {
-    return instance.put('/Api/Plate/GenreateFile', null, { params: { PlateID } });
+  getPlateGenreateFile(PlateID: string, Type: PlateTypeEnum) {
+    return instance.put('/Api/Plate/GenreateFile', null, { params: { PlateID, Type } });
   },
   /** /Api/Plate/CreateFileTest  POST 排查大版错误文件 */
   getPlateCreateFileTest(data) {

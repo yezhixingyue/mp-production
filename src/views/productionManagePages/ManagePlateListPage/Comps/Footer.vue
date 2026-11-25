@@ -8,8 +8,7 @@
 <script setup lang='ts'>
 import MpPagination from '@/components/common/MpPagination.vue';
 import { IExportExcelProps } from '@/components/common/General/DownLoadExcelComp/types';
-import { useUserStore } from '@/store/modules/user';
-import { computed } from 'vue';
+import { IUser } from '@/store/modules/user/types';
 import { Condition } from '../js/Condition';
 import { PlateTypeEnum } from '../js/enum';
 
@@ -17,12 +16,10 @@ const props = defineProps<{
   getList:(Page?: number) => void
   condition: Condition
   total: number
+  localPermission: IUser['PermissionList']['PermissionManageAfterPlate'] | IUser['PermissionList']['PermissionManagePlate'] | undefined
 }>();
 
-const userStore = useUserStore();
-const localPermission = computed(() => userStore.user?.PermissionList.PermissionManagePlate.Obj);
-
-const downloadExcelObj: undefined | IExportExcelProps = localPermission.value?.Excel ? {
+const downloadExcelObj: undefined | IExportExcelProps = props.localPermission?.Obj.Excel ? {
   apiPath: 'getPlateExcel',
   fileName: `${props.condition.Type === PlateTypeEnum.Plate ? '大版' : '后工版'}列表`,
   getCondition: () => props.condition.filter(),

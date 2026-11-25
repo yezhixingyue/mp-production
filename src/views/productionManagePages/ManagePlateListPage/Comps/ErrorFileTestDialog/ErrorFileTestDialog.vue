@@ -43,10 +43,12 @@ import { computed, ref } from 'vue';
 import DialogContainerComp from '@/components/common/DialogComps/DialogContainerComp.vue';
 import { IManagePlateInfo } from '../../js/type';
 import { ErrorFileTestDialogRuleForm } from './ruleForm';
+import { PlateTypeEnum } from '../../js/enum';
 
 const props = defineProps<{
   visible: boolean
   row: null | IManagePlateInfo
+  Type: PlateTypeEnum
 }>();
 
 const emit = defineEmits(['update:visible']);
@@ -69,7 +71,7 @@ const ruleForm = ref<null | ErrorFileTestDialogRuleForm>(null);
 const onOpen = () => {
   if (!props.row) return;
   console.log('onOpen', props.row);
-  ruleForm.value = new ErrorFileTestDialogRuleForm(props.row);
+  ruleForm.value = new ErrorFileTestDialogRuleForm(props.row, props.Type);
 };
 
 const submit = () => {

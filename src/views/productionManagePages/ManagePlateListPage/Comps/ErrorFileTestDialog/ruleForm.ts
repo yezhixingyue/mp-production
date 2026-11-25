@@ -1,6 +1,7 @@
 import { nextTick } from 'vue';
 import api from '@/api';
 import { IManagePlateInfo } from '../../js/type';
+import { PlateTypeEnum } from '../../js/enum';
 
 interface IResult {
   ChunkCodeList: string[]
@@ -20,8 +21,11 @@ export class ErrorFileTestDialogRuleForm {
 
   tip = ''
 
-  constructor(row: IManagePlateInfo) {
+  PlateType: PlateTypeEnum
+
+  constructor(row: IManagePlateInfo, Type: PlateTypeEnum) {
     this.itemData = row;
+    this.PlateType = Type;
   }
 
   private _validate() {
@@ -70,6 +74,7 @@ export class ErrorFileTestDialogRuleForm {
       ID: this.itemData.ID,
       StartNumber: Number(this.StartNumber),
       EndNumber: Number(this.EndNumber),
+      Type: this.PlateType,
     };
 
     this.loading = true;
