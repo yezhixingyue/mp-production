@@ -15,6 +15,11 @@
           {{scope.row.NoPlateMake ? '是' : ''}}
         </template>
       </mp-table-column>
+      <mp-table-column width="120px" prop="Feature" label="柯美印刷机组">
+        <template #default="scope:any">
+          {{scope.row.IsKonicaPrinter ? '是' : ''}}
+        </template>
+      </mp-table-column>
       <mp-table-column min-width="170px" prop="Feature" label="可以外协工厂">
         <template #default="scope:any">
           {{formatListName(scope.row.FactoryIDS, props.EquipmentGroupData.SubcontractorFactoryList, { key: 'Name', value: 'ID' })}}

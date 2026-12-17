@@ -29,6 +29,9 @@ export class EquipmentGroupItemClass {
   /** 过滤制版工序 */
   NoPlateMake = false
 
+  /** 柯美印刷机组 */
+  IsKonicaPrinter = false
+
   MinWidth: number|'' = ''
 
   MaxWidth: number|'' = ''
