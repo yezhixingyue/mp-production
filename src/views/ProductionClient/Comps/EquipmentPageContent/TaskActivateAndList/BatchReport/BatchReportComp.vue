@@ -6,7 +6,7 @@
         <template #default="scope:any">
           <div>
             <p>{{ scope.row.Code }}</p>
-            <p>{{ scope.row._TargetID }}</p>
+            <p :title="scope.row._TargetID">{{ scope.row._TargetID }}</p>
           </div>
         </template>
       </mp-table-column>
@@ -15,14 +15,15 @@
         <template #default="scope:any">
           <div class="info">
             <!-- 辅助文字信息 -->
-            <p class="is-red">{{ scope.row._AssistText}}</p>
+            <p class="is-red" :title="scope.row._AssistText">{{ scope.row._AssistText}}</p>
             <!-- 数量和物料 -->
             <p>
               <span class="mr-15 ft-20">{{ scope.row._UnFinishNumber }}</span>
-              <span>{{ scope.row._Material }}</span>
+              <span :title="scope.row._Material">{{ scope.row._Material }}</span>
             </p>
             <!-- 详细信息 -->
-            <p>{{ [scope.row._DetailText, scope.row._ReproductionType].filter(it => it).join(' ') }}</p>
+            <p :title="[scope.row._DetailText, scope.row._ReproductionType].filter(it => it).join(' ')"
+              >{{ [scope.row._DetailText, scope.row._ReproductionType].filter(it => it).join(' ') }}</p>
           </div>
         </template>
       </mp-table-column>
