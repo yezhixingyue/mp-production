@@ -67,4 +67,5 @@ export interface ImpositionTemmplate{
   /** 是否生成拼板块裁切角线 */
   ShowAngularLine: boolean
   List:SizeListType[],
+  IsPng: boolean
 }

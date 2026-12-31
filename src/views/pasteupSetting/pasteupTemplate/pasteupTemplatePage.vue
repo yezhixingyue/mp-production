@@ -33,7 +33,13 @@
             </template>
           </el-table-column>
 
-          <el-table-column show-overflow-tooltip label="拼版块裁切角线" width="160">
+          <el-table-column show-overflow-tooltip label="使用png格式生成缩略图" width="180">
+            <template #default="scope:any">
+                {{typeof scope.row.IsPng === 'boolean' &&  scope.row.IsPng ? '是' : ''}}
+            </template>
+          </el-table-column>
+
+          <el-table-column show-overflow-tooltip label="拼版块裁切角线" width="130">
             <template #default="scope:any">
               <template v-if="scope.row.IsPrintingPlate && typeof scope.row.ShowAngularLine === 'boolean'">
                 {{scope.row.ShowAngularLine ? '生成' : '不生成'}}
@@ -59,15 +65,15 @@
     <DialogContainerComp
     :title="`${Data.addTemplateFrom.ID ? '修改' : '添加'}拼版模板`"
     :visible='Data.addTemplateFromShow'
-    :width="595"
+    :width="635"
     :primaryClick="addTemplatePrimaryClick"
     :closeClick="() => Data.addTemplateFromShow = false"
     :closed="addTemplateCloseedClick"
     :open="() => formRef?.clearValidate()"
     >
       <template #default>
-        <div class="add-printing-color-dialog" style="min-height: 190px;">
-          <el-form :model="Data.addTemplateFrom" label-width="145px" ref="formRef">
+        <div class="add-temeptale-setup-dialog" style="min-height: 190px;">
+          <el-form :model="Data.addTemplateFrom" label-width="180px" ref="formRef">
             <el-form-item label="名称：" class="form-item-required" prop="Name" :rules="[
               { required: true, message: '请输入拼版模板名称' },
             ]">
@@ -82,6 +88,11 @@
               <el-checkbox :disabled="!!Data.addTemplateFrom.List?.length"
                 v-model="Data.addTemplateFrom.IsDigital" label="数码版" size="large" />
               <p>注意：每个生产线仅允许有一个印刷版，请不要把非印刷版设置为印刷版。</p>
+            </el-form-item>
+
+            <el-form-item label="" style="margin-top: -6px;"
+             prop="IsPng" >
+              <el-checkbox v-model="Data.addTemplateFrom.IsPng" label="使用png格式生成缩略图" />
             </el-form-item>
 
             <el-form-item label="拼版块裁切角线：" v-if="Data.addTemplateFrom.IsPrintingPlate" class="form-item-required" style="margin-top: -6px;"
@@ -154,6 +165,7 @@ const Data:DataType = reactive({
     IsDigital: false,
     /** 是否生成拼版块裁切角线 */
     ShowAngularLine: true,
+    IsPng: false,
     List: [],
   },
 });
@@ -228,6 +240,7 @@ function addTemplateCloseedClick() {
     IsSameSizeWithPrintingPlate: false,
     IsDigital: false,
     ShowAngularLine: true,
+    IsPng: false,
     List: [],
   };
 }
@@ -322,6 +335,7 @@ export default {
     .el-form{
       width: 370px;
       margin: 0 auto;
+
     }
     .material-type{
       padding: 0 36px;
@@ -350,4 +364,10 @@ export default {
     }
   }
 }
+.add-temeptale-setup-dialog {
+  .el-checkbox__label {
+    font-size: 14px;
+  }
+}
+
 </style>
